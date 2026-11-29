@@ -1,18 +1,35 @@
 <div align="center">
   <img src="docs/icon.png" alt="HindCalc" width="96">
   <h1>حاسبة نقاط لعبة الهند</h1>
-  <p>حاسبة نقاط عربية للعبة الهند — نسخة ويب + نسخة أوفلاين بملف واحد</p>
+  <p>حاسبة نقاط عربية للعبة الهند — نسخة ويب + نسخة أوفلاين بملف واحد + تطبيق أندرويد</p>
 </div>
 
 [![live](https://img.shields.io/badge/live-hindcalc.vercel.app-2ea44f?style=flat-square)](https://hindcalc.vercel.app/)
 [![offline](https://img.shields.io/badge/offline-single%20file-blue?style=flat-square)](offline/dist/index.html)
+[![android](https://img.shields.io/badge/android-APK-3ddc84?style=flat-square&logo=android&logoColor=white)](https://github.com/essa808/hindcalc/releases/latest)
+[![version](https://img.shields.io/github/v/release/essa808/hindcalc?style=flat-square)](https://github.com/essa808/hindcalc/releases/latest)
 [![license](https://img.shields.io/github/license/essa808/hindcalc?style=flat-square)](LICENSE)
 
 ![لقطة من التطبيق](docs/screenshot-desktop.png)
 
+لقطة احتساب الجولة:
+
+![احتساب الجولة](docs/screenshot-round.png)
+
+## تطبيق أندرويد
+
+تُنزَّل أحدث نسخة من صفحة [الإصدارات](https://github.com/essa808/hindcalc/releases/latest):
+
+[HindCalc-v1.1.0.apk](https://github.com/essa808/hindcalc/releases/latest/download/HindCalc-v1.1.0.apk)
+
+- يعمل على أندرويد 4.4 والأحدث.
+- نفس واجهة الموقع: اضغط على اسم الفائز، اختر نوع الهاند، وحدّد النازل والحارق.
+- آخر التعديلات لا تُغيّر بيانات الجولات المسجلة عند الترقية.
+
 ## المزايا
 
 - تسجيل اللاعبين والجولات وحساب النقاط تلقائياً.
+- احتساب الجولة بالضغط على الفائز: اختيار نوع الهاند (طايرة / 200 / 400 / 800 / 1200) وتحديد النازل والحارق لكل لاعب مع إدخال أوراق النازل على لوحة أرقام.
 - سجل ليالي اللعب وإحصائيات تراكمية لكل لاعب.
 - تقرير نصي جاهز للمشاركة بعد نهاية اللعبة.
 - حفظ في قاعدة بيانات مع رقم سري (PIN) من 4 أرقام.

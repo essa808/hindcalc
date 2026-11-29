@@ -254,6 +254,16 @@
     <!-- Main Content -->
     <main class="max-w-md sm:max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto w-full px-4 py-4 space-y-4 flex-1">
 
+        <!-- Shown when this device has an account but no PIN in memory: cloud saves
+             are refused, so the games stay local until the PIN is entered. -->
+        <div id="sync-banner" class="hidden items-start gap-2 rounded-2xl border border-amber-500/60 bg-amber-100 px-3 py-2 text-[11px] text-amber-900">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+            <div class="flex-1 leading-relaxed">
+                <b>المزامنة متوقفة:</b> حسابك يحتاج الرقم السري، والجولات الجديدة محفوظة على هذا الجهاز فقط.
+            </div>
+            <button onclick="openEmailChange()" type="button" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 px-2.5 py-1 rounded-lg font-bold">أدخل الرقم</button>
+        </div>
+
         <!-- Login / Email Sync Card (If Not Logged In) -->
         <div id="auth-screen" class="glass-panel p-4 rounded-2xl border border-indigo-500/30 bg-indigo-950/20 space-y-3">
             <div class="flex items-center justify-between">
@@ -279,31 +289,65 @@
                 <p class="text-[10px] text-slate-500" id="sync-status-label"></p>
                 <button onclick="closeEmailCard()" id="btn-cancel-email" type="button" class="hidden shrink-0 text-[10px] text-slate-400 hover:text-slate-200 font-bold">إلغاء</button>
             </div>
+
+            <!-- Recovery: the mailbox proves ownership, so a squatted email (or a
+                 forgotten PIN) is always recoverable by whoever owns the address. -->
+            <div id="recover-open" class="pt-1">
+                <button onclick="openRecovery()" type="button" class="text-[10px] text-indigo-300 hover:text-indigo-200 font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-unlock-keyhole"></i> نسيت الرقم السري؟ استعادة بالإيميل
+                </button>
+            </div>
+            <div id="recover-panel" class="hidden space-y-2 border-t border-indigo-500/20 pt-3">
+                <div class="flex items-center justify-between">
+                    <p class="text-[11px] text-indigo-200 font-bold">استعادة الحساب بالبريد</p>
+                    <button onclick="closeRecovery()" type="button" class="text-[10px] text-slate-400 hover:text-slate-200 font-bold">رجوع</button>
+                </div>
+                <p class="text-[10px] text-slate-400 leading-relaxed" id="recover-hint">
+                    يُرسل كود 6 أرقام على بريدك، وبعدها تختار رقم سري جديد. صاحب البريد هو صاحب الحساب.
+                </p>
+                <div class="flex gap-2">
+                    <input type="email" id="recover-email" placeholder="بريدك" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                    <button onclick="requestRecoveryCode()" id="btn-recover-send" type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">
+                        أرسل الكود
+                    </button>
+                </div>
+                <div id="recover-step2" class="hidden space-y-2">
+                    <div class="flex gap-2">
+                        <input type="text" id="recover-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="الكود (6 أرقام)" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 text-center tracking-[0.3em] focus:outline-none focus:border-indigo-500">
+                        <input type="password" id="recover-new-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="رقم سري جديد" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 text-center tracking-[0.3em] focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <button onclick="confirmRecovery()" type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-xl text-xs font-bold transition">
+                        تأكيد واستعادة الحساب
+                    </button>
+                </div>
+                <p class="text-[10px] text-slate-400 hidden" id="recover-status"></p>
+            </div>
         </div>
 
         <!-- Dashboard Scoreboard Header -->
-        <div class="glass-panel p-3.5 rounded-2xl flex items-center justify-between border border-slate-800">
-            <div>
-                <span class="text-xs text-slate-400 block font-medium">رقم الجولة</span>
+        <div class="glass-panel p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400 font-medium">رقم الجولة</span>
                 <span class="text-xl font-black text-amber-400" id="round-counter-display">0 / 9</span>
             </div>
 
-            <div class="flex gap-2">
-                <button onclick="confirmResetGame()" type="button" class="bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95 flex items-center gap-1">
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="confirmResetGame()" type="button" class="bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30 px-2 py-2.5 rounded-xl text-xs font-black transition active:scale-95 flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-rotate-left"></i>
                     <span>قيم جديد</span>
                 </button>
-                <button onclick="startNewRoundFlow()" type="button" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black px-4 py-2 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition active:scale-95 flex items-center gap-1">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>جولة جديدة</span>
+                <button onclick="openModal('modal-account')" type="button" class="bg-slate-800 text-amber-400 hover:bg-slate-700 border border-amber-500/40 px-2 py-2.5 rounded-xl text-xs font-black transition active:scale-95 flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>تغيير البريد / اللاعبين</span>
                 </button>
             </div>
         </div>
 
-        <!-- Players Grid -->
+        <!-- Players Grid (tapping a card starts the round with that player as winner) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="players-grid">
             <!-- Dynamically Rendered -->
         </div>
+        <p id="board-hint" class="text-center text-xs font-bold text-slate-400 -mt-1"></p>
 
         <!-- Rounds Log Table -->
         <div class="glass-panel rounded-2xl overflow-hidden border border-slate-800">
@@ -328,6 +372,30 @@
             </div>
         </div>
     </main>
+
+    <!-- Modal: Account & Players (two big entry points) -->
+    <div id="modal-account" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-sm rounded-3xl p-5 border border-slate-700 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h3 class="font-black text-base text-amber-400 flex items-center gap-2">
+                    <i class="fa-solid fa-user-gear"></i>
+                    الحساب واللاعبين
+                </h3>
+                <button onclick="closeModal('modal-account')" type="button" class="text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 font-bold" id="account-email-label"></p>
+            <button onclick="closeModal('modal-account'); openEmailChange()" type="button" class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-black py-3.5 rounded-2xl text-base shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-envelope"></i>
+                تغيير البريد / الرقم السري
+            </button>
+            <button onclick="closeModal('modal-account'); openPlayerSetupModal()" type="button" class="w-full bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black py-3.5 rounded-2xl text-base shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-users-gear"></i>
+                تعديل أسماء اللاعبين
+            </button>
+        </div>
+    </div>
 
     <!-- Modal: Setup Players -->
     <div id="modal-player-setup" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
@@ -376,92 +444,80 @@
         </div>
     </div>
 
-    <!-- Modal: Round Step 1 - Select Winner & Hand Type -->
-    <div id="modal-round-step1" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="glass-panel w-full max-w-sm sm:max-w-md md:max-w-lg rounded-3xl p-5 border border-slate-700 space-y-4 max-h-[92vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <h3 class="font-black text-sm text-amber-400 flex items-center gap-1.5">
-                    <i class="fa-solid fa-crown text-amber-400"></i>
-                    تحديد الفائز ونوع الهاند
+    <!-- Modal: Round Step 1 - Winner is fixed from the tapped card, then hand type + losers -->
+    <div id="modal-round-step1" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-3">
+        <div class="glass-panel w-full max-w-md sm:max-w-lg rounded-3xl p-4 border border-slate-700 max-h-[92vh] flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 shrink-0">
+                <h3 class="font-black text-base text-amber-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown"></i>
+                    احتساب الجولة <span id="step1-round-number"></span>
                 </h3>
                 <button onclick="closeModal('modal-round-step1')" type="button" class="text-slate-400 hover:text-slate-200">
-                    <i class="fa-solid fa-xmark text-base"></i>
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <!-- Scrollable middle, so the continue button below never gets pushed off-screen -->
-            <div class="flex-1 overflow-y-auto custom-scrollbar space-y-4 pr-0.5 -mr-0.5">
-                <!-- Select Winner -->
-                <div>
-                    <label class="text-xs font-bold text-slate-300 block mb-2">من اللاعب الفائز في الهاند؟</label>
-                    <div class="grid grid-cols-2 gap-2" id="winner-selection-grid">
-                        <!-- Dynamic Winner Buttons -->
+            <!-- Scrollable middle, so the big buttons below never get pushed off-screen -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar pr-0.5 -mr-0.5">
+                <div class="grid grid-cols-2 gap-2 items-start">
+                    <!-- Winner (fixed) + hand type beneath it -->
+                    <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-2.5 space-y-2">
+                        <span class="text-[11px] font-black text-amber-400 block">🏆 الفائز</span>
+                        <div id="step1-winner-name" class="text-xl font-black text-amber-300 text-center leading-tight break-words"></div>
+                        <div id="step1-winner-points" class="text-[11px] font-bold text-slate-500 text-center"></div>
+                        <div class="border-t border-amber-500/20 pt-2">
+                            <span class="text-[11px] font-black text-slate-300 block mb-1.5">نوع الهاند</span>
+                            <div class="space-y-1.5">
+                                <button onclick="selectEndingType('tayara')" id="btn-hand-tayara" type="button" class="ending-type-btn w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600">✈️ طايرة — 30</button>
+                                <button onclick="selectEndingType('hand_normal')" id="btn-hand-hand_normal" type="button" class="ending-type-btn w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600">🎴 هاند 200 — 60</button>
+                                <button onclick="selectEndingType('hand_400')" id="btn-hand-hand_400" type="button" class="ending-type-btn w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600">🔥 هاند 400 — 120</button>
+                                <button onclick="selectEndingType('hand_800')" id="btn-hand-hand_800" type="button" class="ending-type-btn w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600">⚡ هاند 800 — 240</button>
+                                <button onclick="selectEndingType('hand_1200')" id="btn-hand-hand_1200" type="button" class="ending-type-btn w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600">💥 هاند 1200 — 360</button>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Select Hand Type -->
-                <div>
-                    <label class="text-xs font-bold text-slate-300 block mb-2">نوع الهاند / الطايرة:</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="selectEndingType('tayara')" id="btn-hand-tayara" type="button" class="ending-type-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5">
-                            <span>✈️ طايرة — خصم 30</span>
-                        </button>
-                        <button onclick="selectEndingType('hand_normal')" id="btn-hand-hand_normal" type="button" class="ending-type-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5">
-                            <span>🎴 هاند 200 — خصم 60</span>
-                        </button>
-                        <button onclick="selectEndingType('hand_400')" id="btn-hand-hand_400" type="button" class="ending-type-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5">
-                            <span>🔥 هاند 400 — خصم 120</span>
-                        </button>
-                        <button onclick="selectEndingType('hand_800')" id="btn-hand-hand_800" type="button" class="ending-type-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5">
-                            <span>⚡ هاند 800 — خصم 240</span>
-                        </button>
-                        <button onclick="selectEndingType('hand_1200')" id="btn-hand-hand_1200" type="button" class="ending-type-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5 col-span-2">
-                            <span>💥 هاند 1200 — خصم 360</span>
-                        </button>
+                    <!-- Remaining players: each has نازل / حارق; untouched takes the hand amount -->
+                    <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-2.5 space-y-2 min-h-[80px]">
+                        <span class="text-[11px] font-black text-slate-300 block">باقي اللاعبين</span>
+                        <div id="step1-losers-box" class="space-y-2"></div>
                     </div>
                 </div>
             </div>
 
-            <div class="space-y-2 shrink-0">
-                <button onclick="finishRoundNoDrop()" id="btn-no-drop-all" type="button" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-black py-2.5 rounded-xl text-xs shadow-lg shadow-emerald-600/20 transition">
-                    🚫 محد نزل — الكل يأخذ الأساس
+            <div class="shrink-0 space-y-2">
+                <button onclick="finishRoundNoDrop()" id="btn-no-drop-all" type="button" class="w-full bg-amber-500/20 text-amber-300 border border-amber-500/50 font-black py-2.5 rounded-2xl text-base transition active:scale-95">
+                    ✋ محد نزل — الكل على رقم الهاند
                 </button>
-                <button onclick="proceedToOtherPlayers()" type="button" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black py-2.5 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition">
-                    متابعة احتساب الخاسرين ➔
+                <button onclick="calculateRoundFromLosers()" type="button" class="w-full bg-gradient-to-r from-violet-600 to-violet-700 text-white font-black py-3.5 rounded-2xl text-xl shadow-lg shadow-violet-600/30 transition active:scale-95">
+                    احسب الجولة
+                </button>
+                <button onclick="closeModal('modal-round-step1')" type="button" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-2xl text-base transition active:scale-95">
+                    إلغاء
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Modal: Round Step 2 - Calculate Loser Scores -->
-    <div id="modal-round-step2" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="glass-panel w-full max-w-sm sm:max-w-md md:max-w-lg rounded-3xl p-5 border border-slate-700 space-y-4 max-h-[92vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <div>
-                    <h3 class="font-black text-sm text-slate-100" id="step2-player-title">أوراق اللاعب</h3>
-                    <p class="text-[10px] text-amber-400 font-bold" id="step2-penalty-hint">عدم التنزيل = 200 نقطة</p>
-                </div>
-                <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full font-bold" id="step2-player-step">1 / 3</span>
+    <!-- Modal: Round Step 2 - Cards for one losing player -->
+    <div id="modal-round-step2" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-3">
+        <div class="glass-panel w-full max-w-md sm:max-w-lg rounded-3xl p-4 border border-slate-700 max-h-[92vh] flex flex-col gap-3">
+            <div class="border-b border-slate-800 pb-2 shrink-0">
+                <h3 class="font-black text-lg text-sky-500" id="step2-player-title">أوراق: —</h3>
+                <p class="text-[11px] text-slate-400 font-bold mt-0.5" id="step2-info-line"></p>
             </div>
 
-            <!-- Scrollable middle: cards, pad and multiplier can grow (chips wrapping,
-                 حارق toggle, etc.) without ever pushing the nav buttons off-screen. -->
-            <div class="flex-1 overflow-y-auto custom-scrollbar space-y-4 pr-0.5 -mr-0.5">
+            <div class="flex-1 overflow-y-auto custom-scrollbar space-y-3 pr-0.5 -mr-0.5">
                 <!-- Selected Cards Area -->
                 <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-2xl min-h-[70px] space-y-2">
                     <div class="flex items-center justify-between text-[11px] text-slate-400 font-bold border-b border-slate-800 pb-1">
                         <span>الأوراق المختارة:</span>
-                        <div class="flex items-center gap-2">
-                            <button onclick="toggleHarq()" id="btn-harq-toggle" type="button" class="text-[10px] font-bold px-2 py-1 rounded-lg border border-orange-500/40 text-orange-300 bg-orange-500/10">
-                                🔥 حارق (+200)
-                            </button>
-                            <button onclick="clearCards()" type="button" class="text-rose-400 hover:text-rose-300 text-[10px]">
-                                <i class="fa-solid fa-trash"></i> مسح
-                            </button>
-                        </div>
+                        <button onclick="clearCards()" type="button" class="text-rose-400 hover:text-rose-300 text-[11px] font-bold">
+                            <i class="fa-solid fa-trash"></i> مسح
+                        </button>
                     </div>
                     <div class="flex flex-wrap gap-1.5 min-h-[30px]" id="selected-cards-chips">
-                        <span class="text-xs text-slate-500 italic">لم تُحدد أوراق (سيُحسب عدم النزول تلقائياً)...</span>
+                        <span class="text-xs text-slate-500 italic">لم تختر أوراقًا — سيأخذ رقم الهاند</span>
                     </div>
                     <div class="flex items-center justify-between pt-1 border-t border-slate-800/60 font-black text-xs">
                         <span class="text-slate-400">المجموع الحالي:</span>
@@ -484,12 +540,12 @@
             </div>
 
             <!-- Navigation Buttons: stay outside the scroll area so they're always visible -->
-            <div class="flex gap-2 pt-1 shrink-0">
-                <button onclick="previousPlayerStep()" id="btn-prev-step" type="button" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-xs font-bold transition">
-                    السابق
+            <div class="shrink-0 space-y-2">
+                <button onclick="finishCardEntry()" type="button" class="w-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-black py-3.5 rounded-2xl text-xl shadow-lg shadow-emerald-600/20 transition active:scale-95">
+                    تم
                 </button>
-                <button onclick="nextPlayerStep()" id="btn-next-step" type="button" class="flex-1 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black py-2.5 rounded-xl text-xs shadow-lg shadow-amber-500/20 transition">
-                    التالي ➔
+                <button onclick="backFromCards()" type="button" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-2xl text-base transition active:scale-95">
+                    رجوع
                 </button>
             </div>
         </div>
@@ -764,12 +820,40 @@
             if (el) el.innerText = text;
         }
 
+        // The server locks a PIN after repeated failures; say how long to wait.
+        function lockoutMessage(seconds) {
+            const minutes = Math.max(1, Math.ceil((Number(seconds) || 900) / 60));
+            return `محاولات كثيرة — انتظر ${minutes} دقيقة ثم جرب`;
+        }
+
+        // A device can hold an account without its PIN (e.g. it was set up before
+        // PINs existed). Cloud saves are refused then, so say it loudly instead of
+        // letting the games pile up locally in silence.
+        function updateSyncBanner() {
+            const banner = document.getElementById('sync-banner');
+            if (!banner) return;
+            const show = Boolean(state.email) && !state.pin;
+            banner.classList.toggle('hidden', !show);
+            banner.classList.toggle('flex', show);
+        }
+
+        // How much unsynced history this device holds vs. the cloud copy. Used to
+        // avoid overwriting games that never reached the database.
+        function historyScore(rounds, days, stats) {
+            return (rounds || []).length * 1000
+                + (days || []).length * 100
+                + ((stats && stats.gamesPlayed) || 0);
+        }
+        const localScore = () => historyScore(state.roundsHistory, state.daysHistory, state.stats);
+        const cloudScore = (data) => (data ? historyScore(data.roundsHistory, data.daysHistory, data.stats) : 0);
+
         // Saves the whole app state as one row keyed by the user's email. Every save
         // carries the account PIN, so knowing the email alone can't overwrite stats.
         async function saveStateToCloud() {
             if (!state.email) return;
             if (!state.pin) {
                 setSyncStatus('الحساب مقفل — أدخل الرقم السري للمزامنة');
+                updateSyncBanner();
                 return;
             }
             try {
@@ -797,12 +881,27 @@
                     lockAccount('انتهت الجلسة — أعد إدخال الرقم السري');
                     return;
                 }
+                if (res.status === 429) {
+                    const info = await res.json().catch(() => ({}));
+                    setSyncStatus(lockoutMessage(info.retryAfter));
+                    return;
+                }
                 if (!res.ok) throw new Error('save failed: ' + res.status);
                 setSyncStatus('تم الحفظ في السحابة ✅');
+                updateSyncBanner();
             } catch (e) {
                 console.error('Cloud save failed', e);
                 setSyncStatus('تعذر الحفظ في السحابة (تحقق من الاتصال)');
             }
+        }
+
+        // Applies a cloud copy only when it holds at least as much history as this
+        // device. If the device has the newer games (saves were refused while it had
+        // no PIN), its data wins and is pushed up by the following save.
+        function adoptCloudData(data) {
+            if (localScore() > cloudScore(data)) return false;
+            applyCloudData(data);
+            return true;
         }
 
         // Fills the app state from an /api/auth response. Null data means the account
@@ -992,25 +1091,39 @@
                 const isFirst = (total === minScore && maxScore !== minScore);
                 const gap = total - minScore;
 
-                const card = document.createElement('div');
-                card.className = `player-card transition relative overflow-hidden ${
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => startNewRoundFlow(idx);
+                card.className = `player-card transition relative overflow-hidden w-full text-center active:scale-95 ${
                     hasScores ? rankClasses[rank] : ''
                 }`;
                 card.innerHTML = `
-                    ${isKhabbas ? '<span class="absolute top-2 left-2 bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow">خباص 💩</span>' : (isFirst ? '<span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow">الأول 👑</span>' : '')}
-                    <span class="text-[11px] ${hasScores ? rankNameColors[rank] : 'text-slate-400'} font-bold block truncate max-w-[100px]">${escapeHtml(name)}</span>
-                    <div class="flex items-baseline justify-between mt-1">
-                        <span class="text-xl font-black ${total < 0 ? 'text-emerald-400' : 'text-amber-400'}" dir="ltr">${total}</span>
+                    ${isKhabbas ? '<span class="inline-block bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-md shadow mb-1">خباص 💩</span>' : (isFirst ? '<span class="inline-block bg-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-md shadow mb-1">الأول 👑</span>' : '')}
+                    <span class="block font-black text-sm ${hasScores ? rankNameColors[rank] : 'text-slate-500'} truncate">${escapeHtml(name)}</span>
+                    <div class="mt-1 flex items-baseline justify-center gap-1">
+                        <span class="text-2xl font-black ${total < 0 ? 'text-emerald-400' : 'text-amber-400'}" dir="ltr">${total}</span>
                         <span class="text-[10px] text-slate-500 font-bold">نقطة</span>
                     </div>
                     ${showGapToFirst ? (
                         gap === 0
-                            ? '<span class="text-[10px] font-bold text-amber-300 block mt-1">🥇 الأول حالياً</span>'
+                            ? '<span class="text-xs font-bold text-amber-300 block mt-1">🥇 الأول حالياً</span>'
                             : gapHintHtml(gap) + climbHintHtml(total, totals)
                     ) : ''}
                 `;
                 grid.appendChild(card);
             });
+
+            const boardHint = document.getElementById('board-hint');
+            if (boardHint) {
+                boardHint.innerText = state.currentRound >= 9
+                    ? 'انتهت الجولات التسع — اضغط «قيم جديد» لبدء قيم آخر'
+                    : `اضغط على اسم الفائز لبدء الجولة ${state.currentRound + 1}`;
+            }
+
+            const accountEmail = document.getElementById('account-email-label');
+            if (accountEmail) {
+                accountEmail.innerText = state.email ? `الحساب: ${state.email}` : 'زائر محلي — لا يوجد بريد مرتبط';
+            }
 
             // Render Table Header
             const header = document.getElementById('rounds-table-header');
@@ -1094,7 +1207,7 @@
 
         function gapHintHtml(gap) {
             const { tie, win } = getHandThresholds(gap);
-            const line = (cls, text) => `<span class="text-[10px] font-bold ${cls} block mt-1">${text}</span>`;
+            const line = (cls, text) => `<span class="text-xs font-bold ${cls} block mt-1 text-center leading-snug">${text}</span>`;
             // No hand puts me alone in first (the biggest swing only ties or falls
             // short), so naming "هاند 1200" would promise something it can't deliver.
             if (!win) return line('text-rose-300', 'ما لك أمل في الأول');
@@ -1128,7 +1241,7 @@
                 }
                 groups.push({ total: t, startRank: totals.filter(x => x < t).length + 1, count: 1 });
             });
-            const line = (cls, text) => `<span class="text-[10px] font-bold ${cls} block mt-1">${text}</span>`;
+            const line = (cls, text) => `<span class="text-xs font-bold ${cls} block mt-1 text-center leading-snug">${text}</span>`;
             let html = '';
             groups.forEach((g) => {
                 // The leader group is already covered by gapHintHtml above.
@@ -1256,11 +1369,13 @@
             localStorage.removeItem('hind_user_pin');
             setSyncStatus(message || 'الحساب مقفل');
             showLockOverlay(message);
+            updateSyncBanner();
         }
 
         // Pulls the latest cloud copy at start-up. A rejected PIN reopens the lock
         // screen; being offline just leaves the local copy in place.
         async function refreshAccountFromCloud() {
+            updateSyncBanner();
             if (!state.email || !state.pin) return;
             try {
                 const res = await fetch('/api/auth', {
@@ -1272,10 +1387,17 @@
                     lockAccount('الرقم السري لهذا الحساب غير صحيح — أدخله من جديد');
                     return;
                 }
+                if (res.status === 429) {
+                    const info = await res.json().catch(() => ({}));
+                    setSyncStatus(lockoutMessage(info.retryAfter));
+                    return;
+                }
                 if (!res.ok) return;
                 const result = await res.json();
-                applyCloudData(result.data);
+                const adopted = adoptCloudData(result.data);
                 renderUI();
+                // Device has games the cloud never received - push them up.
+                if (!adopted) saveStateToCloud();
             } catch (e) { /* offline - the local copy keeps working */ }
         }
 
@@ -1300,14 +1422,22 @@
                     if (status) status.innerText = 'الرقم السري غير صحيح';
                     return;
                 }
+                if (res.status === 429) {
+                    const info = await res.json().catch(() => ({}));
+                    if (status) status.innerText = lockoutMessage(info.retryAfter);
+                    return;
+                }
                 if (!res.ok) throw new Error('auth failed: ' + res.status);
                 const result = await res.json();
                 state.pin = pin;
-                applyCloudData(result.data);
+                // Games played while the PIN was missing live only on this device,
+                // so the copy with more history wins and saveState() pushes it up.
+                adoptCloudData(result.data);
                 hideLockOverlay();
                 setSyncStatus('متصل بالسحابة ✅');
                 saveState();
                 renderUI();
+                updateSyncBanner();
             } catch (e) {
                 console.error('Cloud unlock failed', e);
                 if (status) status.innerText = 'تعذر الاتصال — تحقق من الإنترنت';
@@ -1349,6 +1479,11 @@
                     setSyncStatus('الرقم السري غير صحيح لهذا البريد');
                     return;
                 }
+                if (res.status === 429) {
+                    const info = await res.json().catch(() => ({}));
+                    setSyncStatus(lockoutMessage(info.retryAfter));
+                    return;
+                }
                 if (!res.ok) throw new Error('auth failed: ' + res.status);
                 result = await res.json();
             } catch (e) {
@@ -1360,15 +1495,150 @@
             if (switching) resetAccountState();
             state.email = emailInput;
             state.pin = pin;
-            applyCloudData(result.data);
+            adoptCloudData(result.data);
             saveState();
             renderUI();
             hideLockOverlay();
+            updateSyncBanner();
             if (pinEl) pinEl.value = '';
             setSyncStatus(result.created ? 'تم إنشاء الحساب بهذا الرقم ✅' : 'تم الدخول ✅');
             if (result.created) {
                 alert('تم ربط هذا البريد برقمك السري.\nاحفظه: صار كلمة مرور حسابك ولا يمكن استرجاعه.');
             }
+        }
+
+        // === Email recovery ===
+        // The mailbox is the proof of ownership: whoever receives the code can set a
+        // new PIN, so a squatted address (or a forgotten PIN) always gets resolved.
+        function setRecoverStatus(text, isError) {
+            const el = document.getElementById('recover-status');
+            if (!el) return;
+            el.innerText = text || '';
+            el.classList.toggle('hidden', !text);
+            el.classList.toggle('text-rose-300', Boolean(isError));
+            el.classList.toggle('text-emerald-300', !isError && Boolean(text));
+        }
+
+        function openRecovery() {
+            const emailInput = document.getElementById('email-input');
+            const recoverOpen = document.getElementById('recover-open');
+            const panel = document.getElementById('recover-panel');
+            const recoverEmail = document.getElementById('recover-email');
+            if (!panel) return;
+            if (recoverOpen) recoverOpen.classList.add('hidden');
+            panel.classList.remove('hidden');
+            if (recoverEmail) recoverEmail.value = state.email || (emailInput ? emailInput.value.trim() : '');
+            setRecoverStatus('');
+            if (recoverEmail) recoverEmail.focus();
+        }
+
+        function closeRecovery() {
+            const recoverOpen = document.getElementById('recover-open');
+            const panel = document.getElementById('recover-panel');
+            const step2 = document.getElementById('recover-step2');
+            if (panel) panel.classList.add('hidden');
+            if (recoverOpen) recoverOpen.classList.remove('hidden');
+            if (step2) step2.classList.add('hidden');
+            ['recover-code', 'recover-new-pin'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            setRecoverStatus('');
+        }
+
+        async function requestRecoveryCode() {
+            const emailEl = document.getElementById('recover-email');
+            const button = document.getElementById('btn-recover-send');
+            const email = (emailEl ? emailEl.value : '').trim().toLowerCase();
+            if (!email || !email.includes('@')) {
+                setRecoverStatus('اكتب بريدك كامل', true);
+                return;
+            }
+            if (button) button.disabled = true;
+            setRecoverStatus('جارٍ الإرسال...');
+            try {
+                const res = await fetch('/api/recover', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'request', email })
+                });
+                if (res.status === 429) {
+                    const info = await res.json().catch(() => ({}));
+                    setRecoverStatus(lockoutMessage(info.retryAfter), true);
+                    return;
+                }
+                if (res.status === 503) {
+                    setRecoverStatus('خدمة البريد غير مفعّلة حالياً — تواصل مع المسؤول', true);
+                    return;
+                }
+                if (!res.ok) throw new Error('recover request failed: ' + res.status);
+                const step2 = document.getElementById('recover-step2');
+                if (step2) step2.classList.remove('hidden');
+                const hint = document.getElementById('recover-hint');
+                if (hint) hint.innerText = 'وصل الكود على بريدك — شيّك السبام إذا تأخر. يصلح لمدة 10 دقائق.';
+                setRecoverStatus('تم إرسال الكود ✅');
+                const codeEl = document.getElementById('recover-code');
+                if (codeEl) codeEl.focus();
+            } catch (e) {
+                console.error('Recovery request failed', e);
+                setRecoverStatus('تعذر الإرسال — تحقق من الإنترنت', true);
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        async function confirmRecovery() {
+            const emailEl = document.getElementById('recover-email');
+            const codeEl = document.getElementById('recover-code');
+            const pinEl = document.getElementById('recover-new-pin');
+            const email = (emailEl ? emailEl.value : '').trim().toLowerCase();
+            const code = (codeEl ? codeEl.value : '').trim();
+            const pin = (pinEl ? pinEl.value : '').trim();
+            if (!/^\d{6}$/.test(code)) {
+                setRecoverStatus('الكود 6 أرقام', true);
+                return;
+            }
+            if (!/^\d{4}$/.test(pin)) {
+                setRecoverStatus('الرقم السري الجديد 4 أرقام', true);
+                return;
+            }
+            setRecoverStatus('جارٍ التحقق...');
+            let result;
+            try {
+                const res = await fetch('/api/recover', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'confirm', email, code, pin })
+                });
+                if (res.status === 429) {
+                    const info = await res.json().catch(() => ({}));
+                    setRecoverStatus(lockoutMessage(info.retryAfter), true);
+                    return;
+                }
+                if (res.status === 401 || res.status === 400) {
+                    setRecoverStatus('الكود غير صحيح أو منتهي — اطلب كود جديد', true);
+                    return;
+                }
+                if (!res.ok) throw new Error('recover confirm failed: ' + res.status);
+                result = await res.json();
+            } catch (e) {
+                console.error('Recovery confirm failed', e);
+                setRecoverStatus('تعذر الاتصال — جرب مرة ثانية', true);
+                return;
+            }
+
+            if (state.email && email !== state.email) resetAccountState();
+            state.email = email;
+            state.pin = pin;
+            adoptCloudData(result.data);
+            saveState();
+            renderUI();
+            hideLockOverlay();
+            updateSyncBanner();
+            closeRecovery();
+            const authScreen = document.getElementById('auth-screen');
+            if (authScreen) authScreen.classList.add('hidden');
+            setSyncStatus('تم استعادة الحساب ✅');
         }
 
         function confirmResetGame() {
@@ -1503,93 +1773,154 @@
             renderUI();
         }
 
-        function startNewRoundFlow() {
+        const WINNER_BONUS_MAP = {
+            'tayara': -30,
+            'hand_normal': -60,
+            'hand_400': -120,
+            'hand_800': -240,
+            'hand_1200': -360
+        };
+
+        const TYPE_LABEL_MAP = {
+            'tayara': '✈️ طايرة',
+            'hand_normal': '🎴 هاند 200',
+            'hand_400': '🔥 هاند 400',
+            'hand_800': '⚡ هاند 800',
+            'hand_1200': '💥 هاند 1200'
+        };
+
+        // The card tapped on the board is the winner: the round dialog keeps that name
+        // fixed at the top, ties the hand types to it, and shows the other three beside.
+        function startNewRoundFlow(winnerIdx) {
             if (state.currentRound >= 9) {
                 showGameOverModal();
                 return;
             }
-
+            const w = (Number.isInteger(winnerIdx) && winnerIdx >= 0 && winnerIdx < 4) ? winnerIdx : 0;
             currentRoundDraft = {
-                winnerIdx: 0,
-                endingType: null,
+                winnerIdx: w,
+                endingType: 'hand_normal',
                 loserScores: {},
-                currentStepIdx: 0,
-                selectedCards: [],
-                isDoubled: false,
-                harqActive: false,
                 harqLosers: {},
-                dropCards: {}
+                dropCards: {},
+                cardsByLoser: {},
+                cardPlayerIdx: -1,
+                selectedCards: []
             };
-
-            // Nothing is pre-selected: a highlight left over from the previous round
-            // must never be mistaken for this round's choice, so every button is
-            // reset to its plain, unselected look and the hand type must be tapped again.
-            document.querySelectorAll('.ending-type-btn').forEach(btn => {
-                btn.className = 'ending-type-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5'
-                    + (btn.id === 'btn-hand-hand_1200' ? ' col-span-2' : '');
-            });
-            const noDropBtn = document.getElementById('btn-no-drop-all');
-            if (noDropBtn) noDropBtn.innerText = '🚫 محد نزل — الكل يأخذ الأساس';
-
-            renderWinnerSelection();
+            renderRoundStep1();
             openModal('modal-round-step1');
+        }
+
+        const TYPE_BTN_ON = 'ending-type-btn w-full p-2 rounded-xl border-2 border-amber-500 bg-amber-500 text-xs font-black text-white transition';
+        const TYPE_BTN_OFF = 'ending-type-btn w-full p-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600 transition';
+
+        function renderRoundStep1() {
+            const dr = currentRoundDraft;
+            document.getElementById('step1-round-number').innerText = `${state.currentRound + 1} / 9`;
+            document.getElementById('step1-winner-name').innerText = state.players[dr.winnerIdx];
+            document.getElementById('step1-winner-points').innerHTML = `له <span dir="ltr">${WINNER_BONUS_MAP[dr.endingType]}</span> نقطة`;
 
             // Round 9 (the final round) cannot end on a tayara - minimum is a normal hand
+            const blocked = state.currentRound === 8;
+            if (blocked && dr.endingType === 'tayara') dr.endingType = 'hand_normal';
             const tayaraBtn = document.getElementById('btn-hand-tayara');
             if (tayaraBtn) {
-                if (state.currentRound === 8) {
-                    tayaraBtn.disabled = true;
-                    tayaraBtn.classList.add('opacity-30', 'cursor-not-allowed');
-                } else {
-                    tayaraBtn.disabled = false;
-                    tayaraBtn.classList.remove('opacity-30', 'cursor-not-allowed');
-                }
+                tayaraBtn.disabled = blocked;
+                tayaraBtn.classList.toggle('opacity-30', blocked);
+                tayaraBtn.classList.toggle('cursor-not-allowed', blocked);
             }
-        }
 
-        function renderWinnerSelection() {
-            const grid = document.getElementById('winner-selection-grid');
-            grid.innerHTML = state.players.map((p, idx) => `
-                <button onclick="selectWinner(${idx})" type="button" id="btn-winner-${idx}" class="winner-btn p-3 rounded-2xl border ${
-                    idx === 0 ? 'border-amber-500 bg-amber-500/10 text-amber-300 font-black' : 'border-slate-800 bg-slate-900 text-slate-300 font-bold'
-                } text-xs flex items-center justify-between">
-                    <span class="truncate">${escapeHtml(p)}</span>
-                    <i class="fa-solid fa-check ${idx === 0 ? '' : 'hidden'}"></i>
-                </button>
-            `).join('');
-        }
-
-        function selectWinner(idx) {
-            currentRoundDraft.winnerIdx = idx;
-            document.querySelectorAll('.winner-btn').forEach((btn, i) => {
-                if (i === idx) {
-                    btn.className = 'winner-btn p-3 rounded-2xl border border-amber-500 bg-amber-500/10 text-amber-300 font-black text-xs flex items-center justify-between';
-                    btn.querySelector('.fa-check').classList.remove('hidden');
-                } else {
-                    btn.className = 'winner-btn p-3 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300 font-bold text-xs flex items-center justify-between';
-                    btn.querySelector('.fa-check').classList.add('hidden');
-                }
+            ['tayara', 'hand_normal', 'hand_400', 'hand_800', 'hand_1200'].forEach(type => {
+                const btn = document.getElementById(`btn-hand-${type}`);
+                if (!btn) return;
+                btn.className = (type === dr.endingType ? TYPE_BTN_ON : TYPE_BTN_OFF)
+                    + (type === 'tayara' && blocked ? ' opacity-30 cursor-not-allowed' : '');
             });
+
+            const noDropBtn = document.getElementById('btn-no-drop-all');
+            if (noDropBtn) noDropBtn.innerText = `✋ محد نزل — الكل على ${getNoDropBase()}`;
+
+            renderLoserChoices();
+        }
+
+        // Untouched losers take the hand's number; نازل opens the card screen and
+        // حارق adds 200 on top of the hand's number.
+        function renderLoserChoices() {
+            const dr = currentRoundDraft;
+            const box = document.getElementById('step1-losers-box');
+            const base = getNoDropBase();
+            const pillCls = 'px-2.5 py-1 rounded-lg border text-[11px] font-black transition active:scale-95';
+            box.innerHTML = getLoserIndices().map(idx => {
+                const isHarq = !!dr.harqLosers[idx];
+                const isDown = (dr.dropCards[idx] || 0) > 0;
+                let status = `<span class="text-[11px] font-bold text-slate-400 block mt-1">على الهاند: ${base}</span>`;
+                if (isHarq) {
+                    status = `<span class="text-[11px] font-bold text-orange-600 block mt-1">حارق: ${base} + 200 = ${base + 200}</span>`;
+                } else if (isDown) {
+                    status = `<span class="text-[11px] font-bold text-sky-600 block mt-1">نازل: ${dr.dropCards[idx]} ورقة = ${dr.loserScores[idx]} نقطة</span>`;
+                }
+                return `
+                    <div class="rounded-xl border border-slate-200 bg-white p-2">
+                        <div class="text-xs font-black text-slate-700 truncate">${escapeHtml(state.players[idx])}</div>
+                        <div class="flex gap-1 mt-1">
+                            <button onclick="chooseLoserDown(${idx})" type="button" class="${pillCls} ${isDown ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-500 border-slate-300'}">نازل</button>
+                            <button onclick="chooseLoserHarq(${idx})" type="button" class="${pillCls} ${isHarq ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-slate-500 border-slate-300'}">حارق</button>
+                        </div>
+                        ${status}
+                    </div>
+                `;
+            }).join('');
         }
 
         function selectEndingType(type) {
-            if (type === 'tayara' && state.currentRound === 8) return; // round 9 can't end on a tayara
+            if (type === 'tayara' && state.currentRound === 8) return;
             currentRoundDraft.endingType = type;
-            document.querySelectorAll('.ending-type-btn').forEach(btn => {
-                btn.className = 'ending-type-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5'
-                    + (btn.id === 'btn-hand-hand_1200' ? ' col-span-2' : '');
+            // Re-base every حارق, dropped-cards and untouched loser on the chosen hand:
+            // the cards themselves stay, only the multiplier changes.
+            getLoserIndices().forEach(idx => {
+                if (currentRoundDraft.harqLosers[idx]) {
+                    currentRoundDraft.loserScores[idx] = getNoDropBase() + 200;
+                } else if ((currentRoundDraft.dropCards[idx] || 0) > 0) {
+                    const cards = currentRoundDraft.cardsByLoser[idx] || [];
+                    currentRoundDraft.loserScores[idx] = cards.reduce((acc, c) => acc + c.val, 0) * getCardMultiplier();
+                } else {
+                    delete currentRoundDraft.loserScores[idx];
+                }
             });
-            const activeBtn = document.getElementById(`btn-hand-${type}`);
-            if (activeBtn) {
-                activeBtn.className = 'ending-type-btn p-2.5 rounded-xl border border-amber-500/50 bg-amber-500/10 text-xs font-bold text-amber-300 flex items-center justify-center gap-1.5'
-                    + (type === 'hand_1200' ? ' col-span-2' : '');
+            renderRoundStep1();
+        }
+
+        function chooseLoserDown(idx) {
+            currentRoundDraft.harqLosers[idx] = false;
+            currentRoundDraft.loserScores[idx] = getNoDropBase();
+            openLoserCards(idx);
+        }
+
+        function chooseLoserHarq(idx) {
+            const dr = currentRoundDraft;
+            if (dr.harqLosers[idx]) {
+                dr.harqLosers[idx] = false;
+                delete dr.dropCards[idx];
+                delete dr.loserScores[idx];
+            } else {
+                dr.harqLosers[idx] = true;
+                dr.dropCards[idx] = 0;
+                dr.loserScores[idx] = getNoDropBase() + 200;
             }
-            const noDropBtn = document.getElementById('btn-no-drop-all');
-            if (noDropBtn) noDropBtn.innerText = `🚫 محد نزل — الكل ${getNoDropBase()}`;
+            renderRoundStep1();
+        }
+
+        function openLoserCards(idx) {
+            const dr = currentRoundDraft;
+            dr.cardPlayerIdx = idx;
+            dr.selectedCards = (dr.cardsByLoser[idx] || []).slice();
+            closeModal('modal-round-step1');
+            renderCardEntryScreen();
+            openModal('modal-round-step2');
         }
 
         // Most rounds end with nobody dropping cards: every loser simply takes the
-        // base amount of the chosen hand, so skip the three step-2 screens.
+        // base amount of the chosen hand, so skip the card screens.
         function finishRoundNoDrop() {
             if (!currentRoundDraft.endingType) {
                 alert('اختر نوع الهاند أولاً');
@@ -1603,18 +1934,20 @@
             finishRoundCalculations();
         }
 
-        function proceedToOtherPlayers() {
+        function calculateRoundFromLosers() {
             if (!currentRoundDraft.endingType) {
-                alert('اختر نوع الهاند أولاً قبل المتابعة');
+                alert('اختر نوع الهاند أولاً');
                 return;
             }
+            const base = getNoDropBase();
+            getLoserIndices().forEach(idx => {
+                if (currentRoundDraft.loserScores[idx] === undefined) {
+                    currentRoundDraft.loserScores[idx] = base;
+                    currentRoundDraft.harqLosers[idx] = false;
+                }
+            });
             closeModal('modal-round-step1');
-            currentRoundDraft.currentStepIdx = 0;
-
-            // The final round (9th) uses the same per-loser screen as every other
-            // round, so a حارق or dropped cards can be recorded there too.
-            setupStep2PlayerScreen();
-            openModal('modal-round-step2');
+            finishRoundCalculations();
         }
 
         function getLoserIndices() {
@@ -1645,18 +1978,14 @@
             return CARD_MULTIPLIER_MAP[currentRoundDraft.endingType] || 1;
         }
 
-        function setupStep2PlayerScreen() {
-            const losers = getLoserIndices();
-            const playerIdx = losers[currentRoundDraft.currentStepIdx];
-            const playerName = state.players[playerIdx];
-
-            document.getElementById('step2-player-title').innerText = `أوراق: ${playerName}`;
-            document.getElementById('step2-player-step').innerText = `${currentRoundDraft.currentStepIdx + 1} / 3`;
-            document.getElementById('step2-penalty-hint').innerText = `عدم التنزيل = ${getNoDropBase()} نقطة`;
+        function renderCardEntryScreen() {
+            const dr = currentRoundDraft;
+            const idx = dr.cardPlayerIdx;
+            const base = getNoDropBase();
+            document.getElementById('step2-player-title').innerText = `أوراق: ${state.players[idx]}`;
+            document.getElementById('step2-info-line').innerText = `فوز ${state.players[dr.winnerIdx]} · ${TYPE_LABEL_MAP[dr.endingType]} · على الهاند ${base} · ×${getCardMultiplier()}`;
             document.getElementById('btn-multiplier-toggle').innerText = `×${getCardMultiplier()}`;
 
-            currentRoundDraft.selectedCards = [];
-            currentRoundDraft.harqActive = false;
             updateStep2CardsUI();
 
             const padGrid = document.getElementById('cards-pad-grid');
@@ -1670,7 +1999,6 @@
         }
 
         function addCard(val, label) {
-            if (currentRoundDraft.harqActive) return; // حارق replaces card counting for this player
             currentRoundDraft.selectedCards.push({ val, label });
             updateStep2CardsUI();
         }
@@ -1680,47 +2008,23 @@
             updateStep2CardsUI();
         }
 
-        // حارق: a losing player caught without dropping anything useful - adds 200
-        // straight on top of whatever this round's hand type is already worth.
-        function toggleHarq() {
-            currentRoundDraft.harqActive = !currentRoundDraft.harqActive;
-            if (currentRoundDraft.harqActive) {
-                currentRoundDraft.selectedCards = [];
-            }
-            updateStep2CardsUI();
-        }
-
         function updateStep2CardsUI() {
-            const harqBtn = document.getElementById('btn-harq-toggle');
-            if (harqBtn) {
-                harqBtn.className = currentRoundDraft.harqActive
-                    ? 'text-[10px] font-black px-2 py-1 rounded-lg border border-orange-500 text-orange-100 bg-orange-500/40'
-                    : 'text-[10px] font-bold px-2 py-1 rounded-lg border border-orange-500/40 text-orange-300 bg-orange-500/10';
-            }
-
             const container = document.getElementById('selected-cards-chips');
-            if (currentRoundDraft.harqActive) {
-                const total = getNoDropBase() + 200;
-                container.innerHTML = `<span class="text-xs text-orange-300 font-bold">🔥 حارق مفعّل: ${getNoDropBase()} + 200</span>`;
-                document.getElementById('current-cards-sum').innerText = `${total} نقطة`;
+            const base = getNoDropBase();
+            if (currentRoundDraft.selectedCards.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-500 italic">لم تختر أوراقًا — سيأخذ رقم الهاند ${base}</span>`;
+                document.getElementById('current-cards-sum').innerText = `${base} نقطة`;
                 return;
             }
-            if (currentRoundDraft.selectedCards.length === 0) {
-                const base = getNoDropBase();
-                container.innerHTML = '<span class="text-xs text-slate-500 italic">لم تُحدد أوراق (سيُحسب عدم النزول تلقائياً)...</span>';
-                document.getElementById('current-cards-sum').innerText = `${base} نقطة`;
-            } else {
-                container.innerHTML = currentRoundDraft.selectedCards.map((c, i) => `
-                    <span class="bg-slate-800 text-amber-300 border border-slate-700 text-[10px] font-bold px-2 py-1 rounded-lg flex items-center gap-1">
-                        ${c.label}
-                        <i onclick="removeCard(${i})" class="fa-solid fa-xmark text-[10px] cursor-pointer text-rose-400"></i>
-                    </span>
-                `).join('');
+            container.innerHTML = currentRoundDraft.selectedCards.map((c, i) => `
+                <span class="bg-slate-800 text-amber-300 border border-slate-700 text-[10px] font-bold px-2 py-1 rounded-lg flex items-center gap-1">
+                    ${c.label}
+                    <i onclick="removeCard(${i})" class="fa-solid fa-xmark text-[10px] cursor-pointer text-rose-400"></i>
+                </span>
+            `).join('');
 
-                let sum = currentRoundDraft.selectedCards.reduce((acc, curr) => acc + curr.val, 0);
-                sum *= getCardMultiplier();
-                document.getElementById('current-cards-sum').innerText = `${sum} نقطة`;
-            }
+            const sum = currentRoundDraft.selectedCards.reduce((acc, curr) => acc + curr.val, 0) * getCardMultiplier();
+            document.getElementById('current-cards-sum').innerText = `${sum} نقطة`;
         }
 
         function removeCard(idx) {
@@ -1728,39 +2032,27 @@
             updateStep2CardsUI();
         }
 
-        function nextPlayerStep() {
-            const losers = getLoserIndices();
-            const playerIdx = losers[currentRoundDraft.currentStepIdx];
-
-            let finalScore = 0;
-            if (currentRoundDraft.harqActive) {
-                finalScore = getNoDropBase() + 200;
-            } else if (currentRoundDraft.selectedCards.length === 0) {
-                finalScore = getNoDropBase();
-            } else {
-                finalScore = currentRoundDraft.selectedCards.reduce((acc, curr) => acc + curr.val, 0);
-                finalScore *= getCardMultiplier();
-            }
-
-            currentRoundDraft.loserScores[playerIdx] = finalScore;
-            currentRoundDraft.harqLosers[playerIdx] = currentRoundDraft.harqActive;
-            currentRoundDraft.dropCards[playerIdx] = currentRoundDraft.harqActive
-                ? 0
-                : currentRoundDraft.selectedCards.length;
-
-            if (currentRoundDraft.currentStepIdx < 2) {
-                currentRoundDraft.currentStepIdx++;
-                setupStep2PlayerScreen();
-            } else {
-                finishRoundCalculations();
-            }
+        // تم commits this loser's cards and returns to the round dialog; رجوع throws
+        // the edits away, so the other players can be handled first.
+        function finishCardEntry() {
+            const dr = currentRoundDraft;
+            const idx = dr.cardPlayerIdx;
+            const cards = dr.selectedCards.slice();
+            dr.cardsByLoser[idx] = cards;
+            dr.harqLosers[idx] = false;
+            dr.dropCards[idx] = cards.length;
+            dr.loserScores[idx] = cards.length
+                ? cards.reduce((acc, c) => acc + c.val, 0) * getCardMultiplier()
+                : getNoDropBase();
+            closeModal('modal-round-step2');
+            renderRoundStep1();
+            openModal('modal-round-step1');
         }
 
-        function previousPlayerStep() {
-            if (currentRoundDraft.currentStepIdx > 0) {
-                currentRoundDraft.currentStepIdx--;
-                setupStep2PlayerScreen();
-            }
+        function backFromCards() {
+            closeModal('modal-round-step2');
+            renderRoundStep1();
+            openModal('modal-round-step1');
         }
 
         function bumpHandCount(map, name, type, amount = 1) {
@@ -1791,15 +2083,7 @@
         function finishRoundCalculations() {
             closeModal('modal-round-step2');
 
-            const winnerBonusMap = {
-                'tayara': -30,
-                'hand_normal': -60,
-                'hand_400': -120,
-                'hand_800': -240,
-                'hand_1200': -360
-            };
-
-            const winnerBonus = winnerBonusMap[currentRoundDraft.endingType] || -60;
+            const winnerBonus = WINNER_BONUS_MAP[currentRoundDraft.endingType] || -60;
 
             const roundScores = [0, 0, 0, 0];
             roundScores[currentRoundDraft.winnerIdx] = winnerBonus;
@@ -2032,7 +2316,9 @@
             }).filter(Boolean).join('');
         }
 
-        function openSessionReport() {
+        // The PIN goes in the POST body, never in the URL: a query string would leave
+        // it in browser history, server logs and any link the report is shared through.
+        async function openSessionReport() {
             if (!state.email) {
                 alert('سجل الدخول أولاً عشان يطلع تقرير الليلة');
                 return;
@@ -2041,7 +2327,38 @@
                 alert('افتح الحساب بالرقم السري أولاً');
                 return;
             }
-            window.open(`/api/report?email=${encodeURIComponent(state.email)}&pin=${encodeURIComponent(state.pin)}&format=text`, '_blank');
+            // Opened during the tap so the browser allows the popup; filled once the report arrives.
+            const win = window.open('', '_blank');
+            if (win) {
+                win.document.write('<!doctype html><meta charset="utf-8"><title>تقرير الليلة</title>'
+                    + '<p style="font-family:Tajawal,system-ui,sans-serif;direction:rtl;text-align:center;color:#475569;padding:24px">جارٍ تجهيز التقرير...</p>');
+                win.document.close();
+            }
+            try {
+                const res = await fetch('/api/report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: state.email, pin: state.pin, format: 'text' })
+                });
+                const text = await res.text();
+                if (res.status === 429) throw new Error('محاولات كثيرة — جرب بعد شوي');
+                if (!res.ok) throw new Error(text || 'report failed: ' + res.status);
+                const page = '<!doctype html><meta charset="utf-8"><title>تقرير الليلة</title>'
+                    + '<body style="margin:0;background:#f1f5f9">'
+                    + '<pre style="font-family:Tajawal,system-ui,sans-serif;direction:rtl;text-align:right;white-space:pre-wrap;max-width:640px;margin:0 auto;padding:20px;background:#fff;color:#0f172a;font-size:15px;line-height:1.9;min-height:100vh;box-sizing:border-box">'
+                    + escapeHtml(text) + '</pre></body>';
+                if (win && !win.closed) {
+                    win.document.open();
+                    win.document.write(page);
+                    win.document.close();
+                } else {
+                    setSyncStatus('التقرير جاهز لكن المتصفح منع النافذة — اسمح بالنوافذ المنبثقة');
+                }
+            } catch (e) {
+                if (win && !win.closed) win.close();
+                setSyncStatus(e.message || 'تعذر تجهيز التقرير');
+                console.error('Report failed', e);
+            }
         }
 
         const PUBLIC_URL = 'https://hindcalc.vercel.app/';
