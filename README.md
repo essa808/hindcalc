@@ -20,9 +20,10 @@
 
 تُنزَّل أحدث نسخة من صفحة [الإصدارات](https://github.com/essa808/hindcalc/releases/latest):
 
-[HindCalc-v1.1.0.apk](https://github.com/essa808/hindcalc/releases/latest/download/HindCalc-v1.1.0.apk)
+[HindCalc.apk — أحدث نسخة](https://github.com/essa808/hindcalc/releases/latest/download/HindCalc.apk)
 
 - يعمل على أندرويد 4.4 والأحدث.
+- الواجهة تتكيّف مع الهاتف والتابلت: المقاسات والنصوص مضبوطة حسب عرض الشاشة.
 - نفس واجهة الموقع: اضغط على اسم الفائز، اختر نوع الهاند، وحدّد النازل والحارق.
 - آخر التعديلات لا تُغيّر بيانات الجولات المسجلة عند الترقية.
 
