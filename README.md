@@ -16,6 +16,12 @@
 
 ![احتساب الجولة](docs/screenshot-round.png)
 
+## 🎬 فيديو تعريفي
+
+<a href="https://github.com/essa808/hindcalc/releases/latest/download/HindCalc-Reel.mp4"><img src="docs/reel-poster.jpg" width="330" alt="مشاهدة الفيديو التعريفي"></a>
+
+[مشاهدة الفيديو (37 ثانية)](https://github.com/essa808/hindcalc/releases/latest/download/HindCalc-Reel.mp4)
+
 ## تطبيق أندرويد
 
 تُنزَّل أحدث نسخة من صفحة [الإصدارات](https://github.com/essa808/hindcalc/releases/latest):
